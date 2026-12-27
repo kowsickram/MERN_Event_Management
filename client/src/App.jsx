@@ -1,40 +1,75 @@
-// App.js
+import { lazy, Suspense, useEffect } from "react";
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import Layout from "./components/Layout";
+import { Empty, Loading, Page } from "./components/ui";
+import { useAuth } from "./lib/auth";
+import Contact from "./pages/Contact";
+import EventDetails from "./pages/EventDetails";
+import Home from "./pages/Home";
+import Passes from "./pages/Passes";
 
-import React from 'react';
-import {  HashRouter, Route, Routes, } from 'react-router-dom';
-import Home from './Components/Pages/Home';
-import AllEvents from './Components/Events/All_Events';
-import Navbar from './Components/NavBar';
-import ContactUs from './Components/Pages/ContactUs';
-import MyEvents from './Components/Events/My_Event';
+const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
+const EventForm = lazy(() => import("./pages/admin/EventForm"));
+const Enrolments = lazy(() => import("./pages/admin/Enrolments"));
+const Messages = lazy(() => import("./pages/admin/Messages"));
 
-//Student
-import StudentReg from './Components/Pages/Student/Register';
-import Login from './Components/Pages/Student/Login';
+/** Shows the home page with the sign-in pop-up open, then continues to `next`. */
+function AskToSignIn({ mode, next }) {
+  const { user, openAuth } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (user === undefined) return;
+    if (!user) openAuth(mode, next);
+    navigate(user?.role === "admin" ? "/admin" : "/", { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+  return <Loading />;
+}
 
-//Admin
-import AdminLog from './Components/Pages/Admin/Login';
-import AdminDashboard from './Components/Pages/Admin-Dashboard';
-import EventForm from './Components/Pages/Admin/Event_Form';
-import LiveEvents from './Components/Pages/Admin/LiveEvents';
-
-const App = () => {
+/** Hides pages from the wrong role. The API enforces the same rule itself. */
+function Only({ role }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  if (user === undefined) return <Loading />;
+  if (!user) return <AskToSignIn mode={role === "admin" ? "admin" : "login"} next={pathname} />;
+  if (user.role !== role) return <Navigate to="/" replace />;
   return (
-    <HashRouter>
-          <Navbar />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/all_events" element={<AllEvents />} />
-            <Route path="/event_form" element={<EventForm />} />
-            <Route path="/std-reg" element={<StudentReg />} />
-            <Route path="/my-events" element={<MyEvents />} />
-            <Route path="/contact" element={<ContactUs />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/ad-login" element={<AdminLog />} />
-            <Route path="/live_events" element={<LiveEvents />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-          </Routes>
-    </HashRouter>
+    <Suspense fallback={<Loading />}>
+      <Outlet />
+    </Suspense>
   );
-};
-export default App;
+}
+
+const NotFound = () => (
+  <Page>
+    <Empty title="Page not found" action={<Link className="btn" to="/">See all events</Link>}>
+      The link may be old, or the event may have been removed.
+    </Empty>
+  </Page>
+);
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="events/:id" element={<EventDetails />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="login" element={<AskToSignIn key="login" mode="login" />} />
+        <Route path="register" element={<AskToSignIn key="register" mode="register" />} />
+        <Route path="admin/login" element={<AskToSignIn key="admin" mode="admin" />} />
+        <Route element={<Only role="student" />}>
+          <Route path="passes" element={<Passes />} />
+        </Route>
+        <Route path="admin" element={<Only role="admin" />}>
+          <Route index element={<Dashboard />} />
+          <Route path="messages" element={<Messages />} />
+          <Route path="events/new" element={<EventForm />} />
+          <Route path="events/:id" element={<Enrolments />} />
+          <Route path="events/:id/edit" element={<EventForm />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}

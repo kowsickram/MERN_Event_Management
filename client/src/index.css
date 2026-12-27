@@ -1,8 +1,103 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
+@theme {
+  --font-sans: "Familjen Grotesk Variable", sans-serif;
+  --font-display: "Big Shoulders Variable", "Big Shoulders Display Variable", sans-serif;
+  --color-ink: #14242a;
+  --color-muted: #52636a;
+  --color-paper: #eef2f0;
+  --color-line: #cfd9d6;
+  --color-torch: #ffb81c;
+  --color-crest: #8c1444;
+  --color-crest-dark: #6d0d33;
+  --color-teal: #0e5a63;
+}
 
-body{
-    background-color: rgb(240, 240, 240);
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-extrabold text-balance;
+    line-height: 0.95;
+  }
+  button,
+  select {
+    @apply cursor-pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-crest px-5 py-2.5 font-semibold text-white transition-colors hover:bg-crest-dark disabled:cursor-not-allowed disabled:bg-line disabled:text-muted;
+  }
+  .btn-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-ink/25 px-4 py-2.5 font-semibold transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-50;
+  }
+  .field {
+    @apply w-full rounded-md border border-ink/30 bg-white px-3 py-2.5 aria-invalid:border-crest aria-invalid:ring-1 aria-invalid:ring-crest;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-white;
+  }
+
+  /* An admission ticket: two half-circles are cut out along the tear line.
+     --tear is the distance from the bottom edge to that line. */
+  .ticket {
+    --tear: 5.25rem;
+    --hole: 0.7rem;
+    @apply overflow-hidden rounded-lg bg-white;
+    mask:
+      radial-gradient(circle var(--hole) at 0 calc(100% - var(--tear)), #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--hole) at 100% calc(100% - var(--tear)), #0000 98%, #000) right / 51% 100% no-repeat;
+  }
+  .ticket-stub {
+    height: var(--tear);
+    @apply mx-4 border-t-2 border-dashed border-ink/25;
+  }
+  /* A mask would clip the ticket's own shadow, so its wrapper casts it. */
+  .ticket-shadow {
+    filter: drop-shadow(0 1px 1px rgb(20 36 42 / 0.12)) drop-shadow(0 6px 14px rgb(20 36 42 / 0.1));
+    transition: filter 200ms, translate 200ms, rotate 200ms;
+  }
+  a.ticket-shadow:hover {
+    translate: 0 -4px;
+    rotate: -0.6deg;
+    filter: drop-shadow(0 2px 2px rgb(20 36 42 / 0.12)) drop-shadow(0 16px 24px rgb(20 36 42 / 0.18));
+  }
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 3rem 5rem;
+    rotate: 14deg;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+.modal[open] {
+  animation: rise 220ms ease-out;
+}
+.deal {
+  animation: deal 700ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
