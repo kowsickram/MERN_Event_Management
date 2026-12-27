@@ -1,5 +1,5 @@
 {
-  "name": "rvs-events",
+  "name": "eventrello",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.12" },

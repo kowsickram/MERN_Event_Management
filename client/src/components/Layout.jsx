@@ -45,7 +45,7 @@ export default function Layout() {
       <header className="relative z-20 bg-ink text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <Link to="/" className="font-display text-2xl font-black tracking-wide">
-            RVS <span className="text-torch">Events</span>
+            Event<span className="text-torch">rello</span>
           </Link>
           <button className="p-2 md:hidden" aria-expanded={open} aria-controls="menu" aria-label="Menu" onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}

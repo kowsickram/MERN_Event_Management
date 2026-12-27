@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef } from "react";
 
 export function Page({ title, action, children, narrow }) {
   useEffect(() => {
-    document.title = title ? `${title} · RVS Events` : "RVS Events";
+    document.title = title ? `${title} · Eventrello` : "Eventrello";
   }, [title]);
   return (
     <main className={`mx-auto w-full flex-1 px-5 py-10 sm:py-14 ${narrow ? "max-w-xl" : "max-w-6xl"}`}>

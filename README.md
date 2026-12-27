@@ -1,4 +1,4 @@
-# RVS Events
+# Eventrello
 
 A college event portal. Students browse events, enrol and get a pass with an entry code. Organisers add events, manage enrolments and download attendance lists as PDF.
 

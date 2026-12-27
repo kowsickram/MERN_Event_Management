@@ -68,7 +68,7 @@ export default function EventDetails() {
   ];
   return (
     <Page>
-      <title>{`${event.title} · RVS Events`}</title>
+      <title>{`${event.title} · Eventrello`}</title>
       <Link to="/" className="mb-6 inline-flex items-center gap-2 font-semibold hover:underline">
         <ArrowLeft size={18} /> All events
       </Link>
